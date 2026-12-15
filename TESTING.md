@@ -9,7 +9,7 @@
 
 ```bash
 export PATH="$HOME/.nvm/versions/node/v24.16.0/bin:$PATH"
-cd /learn_work/todolist-monorepo && \
+#cd /learn_work/todolist-monorepo && \
 (cd task-tracker-backend && ./gradlew test \
   --tests "io.roadmap.tasktracker.backend.security.*" \
   --tests "io.roadmap.tasktracker.backend.services.*" \
