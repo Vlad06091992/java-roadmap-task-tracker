@@ -15,6 +15,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: task-tracker-summarization-server/package-lock.json
 
       - name: Установка зависимостей
         working-directory: task-tracker-summarization-server
@@ -42,6 +44,10 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
           cache: 'gradle'
+          cache-dependency-path: |
+            ${{ matrix.service }}/build.gradle
+            ${{ matrix.service }}/build.gradle.kts
+            ${{ matrix.service }}/gradle/wrapper/gradle-wrapper.properties
 
       - name: Права на gradlew ${{ matrix.service }}
         working-directory: ${{ matrix.service }}
