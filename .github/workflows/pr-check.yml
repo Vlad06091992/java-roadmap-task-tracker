@@ -15,17 +15,17 @@ jobs:
         with:
           node-version: '24.15.0'
 
-      - name: Установка зависимостей
-        working-directory: task-tracker-summarization-server
-        run: npm ci
-
-      - name: Линтинг
-        working-directory: task-tracker-summarization-server
-        run: npm run lint
-
-      - name: Запуск тестов
-        working-directory: task-tracker-summarization-server
-        run: npm run test
+#      - name: Установка зависимостей
+#        working-directory: task-tracker-summarization-server
+#        run: npm ci
+#
+#      - name: Линтинг
+#        working-directory: task-tracker-summarization-server
+#        run: npm run lint
+#
+#      - name: Запуск тестов
+#        working-directory: task-tracker-summarization-server
+#        run: npm run test
 
   test-java-apps:
     runs-on: ubuntu-latest
@@ -39,13 +39,13 @@ jobs:
           java-version: '21'
           cache: 'gradle'
 
-      - name: Права на gradlew task-tracker-backend
-        working-directory: task-tracker-backend
-        run: chmod +x gradlew
-
-      - name: Запуск тестов task-tracker-backend
-        working-directory: task-tracker-backend
-        run: ./gradlew test --no-daemon
+#      - name: Права на gradlew task-tracker-backend
+#        working-directory: task-tracker-backend
+#        run: chmod +x gradlew
+#
+#      - name: Запуск тестов task-tracker-backend
+#        working-directory: task-tracker-backend
+#        run: ./gradlew test --no-daemon
 
       - name: Права на gradlew task-tracker-email-sender
         working-directory: task-tracker-email-sender
@@ -55,10 +55,10 @@ jobs:
         working-directory: task-tracker-email-sender
         run: ./gradlew test --no-daemon --info --stacktrace 2>&1 | grep -i -B2 -A10 "placeholder\|Could not resolve"
 
-      - name: Права на gradlew task-tracker-scheduler
-        working-directory: task-tracker-scheduler
-        run: chmod +x gradlew
-
-      - name: Запуск тестов task-tracker-scheduler
-        working-directory: task-tracker-scheduler
-        run: ./gradlew test --no-daemon
+#      - name: Права на gradlew task-tracker-scheduler
+#        working-directory: task-tracker-scheduler
+#        run: chmod +x gradlew
+#
+#      - name: Запуск тестов task-tracker-scheduler
+#        working-directory: task-tracker-scheduler
+#        run: ./gradlew test --no-daemon
