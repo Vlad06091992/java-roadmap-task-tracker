@@ -23,5 +23,4 @@ jobs:
             set -e
             cd /home/devops/task-tracker/todolist-monorepo
             git fetch && git pull origin main
-#            docker compose -f docker-compose.preprod.yaml --env-file .env.preprod up -d --build
             docker compose -f docker-compose.preprod.yaml --env-file .env.preprod up -d task-tracker-frontend
