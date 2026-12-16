@@ -11,7 +11,6 @@ jobs:
   deploy:
     needs: checks
     runs-on: ubuntu-latest
-
     steps:
       - name: Deploy via SSH
         uses: appleboy/ssh-action@v1.0.3
@@ -20,6 +19,7 @@ jobs:
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
+            set -e
             cd /home/devops/task-tracker/todolist-monorepo
             git pull origin main
             docker compose up --build -d
