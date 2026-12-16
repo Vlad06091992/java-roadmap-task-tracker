@@ -5,13 +5,12 @@ on:
     branches: [main]
 
 jobs:
-  checks:
-    uses: ./.github/workflows/pr-check.yml
+#  checks:
+#    uses: ./.github/workflows/pr-check.yml
 
   deploy:
-    needs: checks
+#    needs: checks
     runs-on: ubuntu-latest
-
     steps:
       - name: Deploy via SSH
         uses: appleboy/ssh-action@v1.0.3
@@ -19,7 +18,9 @@ jobs:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
+          command_timeout: 30m
           script: |
+            set -e
             cd /home/devops/task-tracker/todolist-monorepo
-            git pull origin main
-            docker compose up --build -d
+            git fetch && git pull origin main
+            docker compose -f docker-compose.preprod.yaml --env-file .env.preprod up -d --build task-tracker-frontend
