@@ -53,7 +53,8 @@ jobs:
 
       - name: Запуск тестов task-tracker-email-sender
         working-directory: task-tracker-email-sender
-        run: ./gradlew test --no-daemon --info --stacktrace 2>&1 | grep -i -B2 -A10 "placeholder\|Could not resolve"
+#        run: ./gradlew test --no-daemon --info --stacktrace 2>&1 | grep -i -B2 -A10 "placeholder\|Could not resolve"
+        run: ./gradlew test --no-daemon --info --stacktrace
 
 #      - name: Права на gradlew task-tracker-scheduler
 #        working-directory: task-tracker-scheduler
