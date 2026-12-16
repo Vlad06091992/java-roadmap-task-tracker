@@ -47,13 +47,13 @@ jobs:
         working-directory: task-tracker-backend
         run: ./gradlew test --no-daemon
 
-#      - name: Права на gradlew task-tracker-email-sender
-#        working-directory: task-tracker-email-sender
-#        run: chmod +x gradlew
-#
-#      - name: Запуск тестов task-tracker-email-sender
-#        working-directory: task-tracker-email-sender
-#        run: ./gradlew test --no-daemon
+      - name: Права на gradlew task-tracker-email-sender
+        working-directory: task-tracker-email-sender
+        run: chmod +x gradlew
+
+      - name: Запуск тестов task-tracker-email-sender
+        working-directory: task-tracker-email-sender
+        run: ./gradlew test --no-daemon --info --stacktrace 2>&1 | grep -i -B2 -A10 "placeholder\|Could not resolve"
 
       - name: Права на gradlew task-tracker-scheduler
         working-directory: task-tracker-scheduler
