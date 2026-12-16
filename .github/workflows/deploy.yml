@@ -23,15 +23,24 @@ jobs:
             cd /home/devops/task-tracker/todolist-monorepo
             git pull origin main
             docker compose -f docker-compose.preprod.yaml --env-file .env.preprod up -d --build task-tracker-frontend
+  notify:
+    needs: [ checks, deploy ]
+    runs-on: ubuntu-latest
+    if: always()   # ← запускается всегда, даже если checks или deploy упали
+    steps:
       - name: Notify Telegram
-        if: always()
         run: |
-          STATUS="${{ job.status }}"
-          if [ "$STATUS" = "success" ]; then
-            TEXT="✅ Деплой успешен%0A${{ github.repository }} @ ${{ github.ref_name }}"
-          else
+          CHECKS="${{ needs.checks.result }}"
+          DEPLOY="${{ needs.deploy.result }}"
+          
+          if [ "$CHECKS" != "success" ]; then
+            TEXT="❌ Тесты упали%0A${{ github.repository }} @ ${{ github.ref_name }}%0AСмотри: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          elif [ "$DEPLOY" != "success" ]; then
             TEXT="❌ Деплой упал%0A${{ github.repository }} @ ${{ github.ref_name }}%0AСмотри: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          else
+            TEXT="✅ Деплой успешен%0A${{ github.repository }} @ ${{ github.ref_name }}"
           fi
+          
           curl -s -X POST "https://api.telegram.org/bot${{ secrets.TELEGRAM_BOT_TOKEN }}/sendMessage" \
             -d "chat_id=${{ secrets.TELEGRAM_CHAT_ID }}" \
             -d "text=$TEXT"
