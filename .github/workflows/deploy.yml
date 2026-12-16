@@ -22,7 +22,7 @@ jobs:
           script: |
             cd /home/devops/task-tracker/todolist-monorepo
             git pull origin main
-            docker compose up --build -d frontend
+            docker compose up --build -d task-tracker-frontend
       - name: Notify Telegram
         if: always()
         run: |
