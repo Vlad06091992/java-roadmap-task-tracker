@@ -23,7 +23,7 @@ export class AppService implements OnModuleInit, OnApplicationShutdown {
   private readonly topics: { topics: string[] };
   private readonly logger = new Logger(AppService.name);
   private readonly config: ConsumerRunConfig = {
-    eachMessage: async ({ topic, partition, message }): Promise<void> => {
+    eachMessage: async ({ message }): Promise<void> => {
       const messageFromTasksTrackerScheduler = message?.value?.toString() || '';
 
       const headers = message?.headers;

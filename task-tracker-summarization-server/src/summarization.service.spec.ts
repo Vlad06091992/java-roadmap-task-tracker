@@ -138,7 +138,7 @@ describe('SummarizationService', () => {
             role: 'user',
             content: expect.stringContaining(
               JSON.stringify(expectedPromptUsers),
-            ),
+            ) as string,
           },
         ],
       });
@@ -151,9 +151,9 @@ describe('SummarizationService', () => {
 
       // Текущее поведение: extractJsonArray вернёт '' и JSON.parse('') кинет
       // SyntaxError. Фиксируем, чтобы заметить изменение при рефакторинге.
-      await expect(
-        service.generateReport(expectedPromptUsers),
-      ).rejects.toThrow(SyntaxError);
+      await expect(service.generateReport(expectedPromptUsers)).rejects.toThrow(
+        SyntaxError,
+      );
     });
 
     it('падает с SyntaxError, если у ответа модели нет текста', async () => {
@@ -161,9 +161,9 @@ describe('SummarizationService', () => {
         choices: [{ message: {} }],
       });
 
-      await expect(
-        service.generateReport(expectedPromptUsers),
-      ).rejects.toThrow(SyntaxError);
+      await expect(service.generateReport(expectedPromptUsers)).rejects.toThrow(
+        SyntaxError,
+      );
     });
   });
 });

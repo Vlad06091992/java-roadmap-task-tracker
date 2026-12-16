@@ -1,11 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { ConfigService } from '@nestjs/config';
-import {
-  ConsumerRunConfig,
-  EachMessagePayload,
-  Kafka,
-  ProducerRecord,
-} from 'kafkajs';
+import { ConsumerRunConfig, EachMessagePayload, ProducerRecord } from 'kafkajs';
 import { PromptUser, ReportDTO, UserSummary } from './contracts';
 import { SummarizationConsumerService } from './summarization.consumer';
 import { KAFKA_CLIENT } from './kafka.token';
@@ -81,17 +76,15 @@ describe('SummarizationConsumerService', () => {
   // Дефолты имитируют реальное поведение сервиса, чтобы каждый тест
   // переопределял только то, что проверяет.
   const summarizationServiceMock = {
-    buildPromptPayload: jest.fn(
-      (users: UserSummary[]): PromptUser[] =>
-        users.map((user) => ({
-          login: user.login,
-          completedLast24h: user.tasks,
-          activeTasks: user.tasks.length,
-        })),
+    buildPromptPayload: jest.fn((users: UserSummary[]): PromptUser[] =>
+      users.map((user) => ({
+        login: user.login,
+        completedLast24h: user.tasks,
+        activeTasks: user.tasks.length,
+      })),
     ),
-    generateReport: jest.fn(
-      async (users: PromptUser[]): Promise<ReportDTO[]> =>
-        users.map((user) => ({ login: user.login, message: '' })),
+    generateReport: jest.fn(async (users: PromptUser[]): Promise<ReportDTO[]> =>
+      users.map((user) => ({ login: user.login, message: '' })),
     ),
   };
 
@@ -110,7 +103,9 @@ describe('SummarizationConsumerService', () => {
   function getEachMessage(): (payload: EachMessagePayload) => Promise<void> {
     const eachMessage = runConfig?.eachMessage;
     if (!eachMessage) {
-      throw new Error('eachMessage не был зарегистрирован через consumer.run()');
+      throw new Error(
+        'eachMessage не был зарегистрирован через consumer.run()',
+      );
     }
     return eachMessage;
   }

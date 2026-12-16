@@ -26,7 +26,7 @@ export class SummarizationConsumerService
   private readonly subscription: ConsumerSubscribeTopics;
   private readonly logger = new Logger(SummarizationConsumerService.name);
   private readonly consumerRunConfig: ConsumerRunConfig = {
-    eachMessage: async ({ topic, partition, message }): Promise<void> => {
+    eachMessage: async ({ message }): Promise<void> => {
       const rawMessage = message?.value?.toString() || '';
       const headers = message?.headers;
 

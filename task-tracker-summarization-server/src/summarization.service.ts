@@ -1,12 +1,7 @@
 import GigaChat from 'gigachat';
 import { Agent } from 'node:https';
 import { Injectable } from '@nestjs/common';
-import {
-  PromptUser,
-  ReportDTO,
-  Summarizer,
-  UserSummary,
-} from './contracts';
+import { PromptUser, ReportDTO, Summarizer, UserSummary } from './contracts';
 import { ConfigService } from '@nestjs/config';
 
 @Injectable()
@@ -21,8 +16,9 @@ export class SummarizationService implements Summarizer {
       обозначений, и прочего, например ) json для корректного превращения в DTO,`;
 
   constructor(private configService: ConfigService) {
-    const credentials =
-      this.configService.getOrThrow<string>('GIGACHAT_CREDENTIALS');
+    const credentials = this.configService.getOrThrow<string>(
+      'GIGACHAT_CREDENTIALS',
+    );
     this.httpsAgent = new Agent({
       rejectUnauthorized: false, // Отключает проверку корневого сертификата
       // Читайте ниже как можно включить проверку сертификата НУЦ Минцифры
