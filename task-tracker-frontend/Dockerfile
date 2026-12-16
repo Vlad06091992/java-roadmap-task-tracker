@@ -11,7 +11,7 @@ RUN npm ci
 
 # Копируем исходники и собираем
 COPY . .
-RUN npm run build -- --configuration production
+RUN npm run build
 
 # ---------- Stage 2: рантайм ----------
 FROM nginx:1.27-alpine

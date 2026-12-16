@@ -5,12 +5,13 @@ on:
     branches: [main]
 
 jobs:
-#  checks:
-#    uses: ./.github/workflows/pr-check.yml
+  checks:
+    uses: ./.github/workflows/pr-check.yml
 
   deploy:
-#    needs: checks
+    needs: checks
     runs-on: ubuntu-latest
+
     steps:
       - name: Deploy via SSH
         uses: appleboy/ssh-action@v1.0.3
@@ -18,9 +19,19 @@ jobs:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
-          command_timeout: 30m
           script: |
-            set -e
             cd /home/devops/task-tracker/todolist-monorepo
-            git fetch && git pull origin main
-            docker compose -f docker-compose.preprod.yaml --env-file .env.preprod up -d --build task-tracker-frontend
+            git pull origin main
+            docker compose up --build -d frontend
+      - name: Notify Telegram
+        if: always()
+        run: |
+          STATUS="${{ job.status }}"
+          if [ "$STATUS" = "success" ]; then
+            TEXT="✅ Деплой успешен%0A${{ github.repository }} @ ${{ github.ref_name }}"
+          else
+            TEXT="❌ Деплой упал%0A${{ github.repository }} @ ${{ github.ref_name }}%0AСмотри: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          fi
+          curl -s -X POST "https://api.telegram.org/bot${{ secrets.TELEGRAM_BOT_TOKEN }}/sendMessage" \
+            -d "chat_id=${{ secrets.TELEGRAM_CHAT_ID }}" \
+            -d "text=$TEXT"
