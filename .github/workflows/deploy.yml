@@ -21,5 +21,5 @@ jobs:
           script: |
             set -e
             cd /home/devops/task-tracker/todolist-monorepo
-            git pull origin main
-            docker compose up --build -d
+            git fetch && git pull origin main
+            docker compose -f docker-compose.preprod.yaml --env-file .env.preprod up -d --build
