@@ -8,16 +8,13 @@ on:
 jobs:
   test-nodejs-app:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        service: [ task-tracker-backend, task-tracker-email-sender, task-tracker-scheduler ]
     steps:
       - uses: actions/checkout@v4
 
       - name: Установка Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '24.15.0'
+          node-version: '24'
 
       - name: Установка зависимостей
         working-directory: task-tracker-summarization-server
@@ -33,6 +30,9 @@ jobs:
 
   test-java-apps:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: [ task-tracker-backend, task-tracker-email-sender, task-tracker-scheduler ]
     steps:
       - uses: actions/checkout@v4
 
@@ -47,6 +47,6 @@ jobs:
         working-directory: ${{ matrix.service }}
         run: chmod +x gradlew
 
-      - name: Запуск тестов {{ matrix.service }}
+      - name: Запуск тестов ${{ matrix.service }}
         working-directory: ${{ matrix.service }}
         run: ./gradlew test --no-daemon
