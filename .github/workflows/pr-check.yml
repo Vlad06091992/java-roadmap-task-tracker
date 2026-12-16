@@ -5,17 +5,15 @@ on:
     branches: [main]
 
 jobs:
-  test:
+  test-nodejs-app:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
       - name: Установка Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '24.15.0'
-#          cache: 'npm'
-#          cache-dependency-path: task-tracker-summarization-server/package-lock.json
 
       - name: Установка зависимостей
         working-directory: task-tracker-summarization-server
@@ -28,3 +26,23 @@ jobs:
       - name: Запуск тестов
         working-directory: task-tracker-summarization-server
         run: npm run test
+
+  test-java-apps:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Установка JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'gradle'
+
+      - name: Права на gradlew
+        working-directory: task-tracker-backend
+        run: chmod +x gradlew
+
+      - name: Запуск тестов
+        working-directory: task-tracker-backend
+        run: ./gradlew test --no-daemon
