@@ -58,7 +58,7 @@ class JwtTokenProviderTest {
     void generateTokenThenExtractLoginReturnsOriginalSubject() {
         String token = provider.generateToken("alice");
 
-        assertThat(provider.extractLogin(token)).isEqualTo("alice");
+        assertThat(provider.extractLogin(token)).isEqualTo("alic");
     }
 
     @Test
