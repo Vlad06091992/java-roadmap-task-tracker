@@ -14,7 +14,9 @@
 
 .login-card {
   width: 100%;
-  max-width: 380px;
+  padding: 24px;
+  max-width: 720px;
+  min-width: 320px;
   background-color: var(--mat-sys-surface);
   color: var(--mat-sys-on-surface);
 }
