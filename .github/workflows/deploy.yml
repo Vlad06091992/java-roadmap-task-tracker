@@ -17,13 +17,13 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Логин в докерхабе
-        run: docker login -u ${{ secrets.DOCKER_USER }} -p ${{ secrets.DOCKER_PASS }}
+        run: docker login -u ${{ vars.DOCKER_USER }} -p ${{ secrets.DOCKER_PASS }}
 
       - name: билд и пуш образа task-tracker-backend
         id: build-push
         env:
-          TASK_TRACKER_BACKEND_DOCKER_IMAGE_SHA: ${{ secrets.DOCKER_USER }}/task-tracker-backend:sha-${{ github.sha }}
-          TASK_TRACKER_BACKEND_DOCKER_IMAGE_LATEST: ${{ secrets.DOCKER_USER }}/task-tracker-backend:latest
+          TASK_TRACKER_BACKEND_DOCKER_IMAGE_SHA: ${{ vars.DOCKER_USER }}/task-tracker-backend:sha-${{ github.sha }}
+          TASK_TRACKER_BACKEND_DOCKER_IMAGE_LATEST: ${{ vars.DOCKER_USER }}/task-tracker-backend:latest
         run: |
           docker build \
           -t $TASK_TRACKER_BACKEND_DOCKER_IMAGE_SHA -t $TASK_TRACKER_BACKEND_DOCKER_IMAGE_LATEST \
