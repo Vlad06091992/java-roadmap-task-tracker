@@ -1,12 +1,12 @@
 services:
  task-tracker-frontend:
-    build: ./task-tracker-frontend
+    image: ${TASK_TRACKER_FRONTEND_DOCKER_IMAGE}
     ports:
      - "3333:80"
     extra_hosts:
      - "host.docker.internal:host-gateway"   # ← добавьте эту строку
  task-tracker-summarization-server:
-    build: ./task-tracker-summarization-server
+    image: ${TASK_TRACKER_SUMMARIZATION_SERVER_DOCKER_IMAGE}
     env_file:
       - .env.preprod
     depends_on:
@@ -15,7 +15,7 @@ services:
     networks:
       - kafka-network
  task-tracker-email-sender:
-    build: ./task-tracker-email-sender
+    image: ${TASK_TRACKER_EMAIL_SENDER_DOCKER_IMAGE}
     env_file:
       - .env.preprod
 #    environment:
@@ -28,17 +28,17 @@ services:
     networks:
       - kafka-network
  task-tracker-scheduler:
-      build: ./task-tracker-scheduler
-      env_file:
+    image: ${TASK_TRACKER_SCHEDULER_DOCKER_IMAGE}
+    env_file:
         - .env.preprod
       #    environment:
       #          SPRING_PROFILES_ACTIVE: preprod
-      depends_on:
-        postgres:
-          condition: service_healthy
-        kafka:
-          condition: service_healthy
-      networks:
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    networks:
         - kafka-network
  task-tracker-backend:
    image: ${TASK_TRACKER_BACKEND_DOCKER_IMAGE}
