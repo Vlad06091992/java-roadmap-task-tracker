@@ -41,7 +41,7 @@ services:
       networks:
         - kafka-network
  task-tracker-backend:
-   build: ./task-tracker-backend
+   image: ${TASK_TRACKER_BACKEND_DOCKER_IMAGE}
    ports:
      - "8079:8080"
    env_file:
