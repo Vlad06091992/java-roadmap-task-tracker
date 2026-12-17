@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
 
+concurrency:
+  group: deploy-main
+  cancel-in-progress: false
+
 jobs:
   checks:
     uses: ./.github/workflows/pr-check.yml
@@ -12,15 +16,19 @@ jobs:
     runs-on: ubuntu-latest
     needs: checks
     outputs:
-      task_tracker_backend_image_sha: ${{ steps.build-push.outputs.task_tracker_backend_image_sha }}
+      task_tracker_backend_image_sha: ${{ steps.build-push-task-tracker-backend.outputs.task_tracker_backend_image_sha }}
+      task_tracker_email_sender_image_sha: ${{ steps.build-push-task-tracker-email-sender.outputs.task_tracker_email_sender_image_sha }}
+      task_tracker_scheduler_image_sha: ${{ steps.build-push-task-tracker-scheduler.outputs.task_tracker_scheduler_image_sha }}
+      task_tracker_summarization_server_image_sha: ${{ steps.build-push-task-tracker-summarization-server.outputs.task_tracker_summarization_server_image_sha }}
+      task_tracker_frontend_image_sha: ${{ steps.build-push-task-tracker-frontend.outputs.task_tracker_frontend_image_sha }}
     steps:
       - uses: actions/checkout@v4
 
       - name: Логин в докерхабе
-        run: docker login -u ${{ vars.DOCKER_USER }} -p ${{ secrets.DOCKER_PASS }}
+        run: echo "${{ secrets.DOCKER_PASS }}" | docker login -u ${{ vars.DOCKER_USER }} --password-stdin
 
       - name: билд и пуш образа task-tracker-backend
-        id: build-push
+        id: build-push-task-tracker-backend
         env:
           TASK_TRACKER_BACKEND_DOCKER_IMAGE_SHA: ${{ vars.DOCKER_USER }}/task-tracker-backend:sha-${{ github.sha }}
           TASK_TRACKER_BACKEND_DOCKER_IMAGE_LATEST: ${{ vars.DOCKER_USER }}/task-tracker-backend:latest
@@ -32,6 +40,57 @@ jobs:
           docker push $TASK_TRACKER_BACKEND_DOCKER_IMAGE_LATEST
           echo "task_tracker_backend_image_sha=$TASK_TRACKER_BACKEND_DOCKER_IMAGE_SHA" >> $GITHUB_OUTPUT
 
+      - name: билд и пуш образа task-tracker-email-sender
+        id: build-push-task-tracker-email-sender
+        env:
+          TASK_TRACKER_EMAIL_SENDER_IMAGE_SHA: ${{ vars.DOCKER_USER }}/task-tracker-email-sender:sha-${{ github.sha }}
+          TASK_TRACKER_EMAIL_SENDER_IMAGE_LATEST: ${{ vars.DOCKER_USER }}/task-tracker-email-sender:latest
+        run: |
+          docker build \
+          -t $TASK_TRACKER_EMAIL_SENDER_IMAGE_SHA -t $TASK_TRACKER_EMAIL_SENDER_IMAGE_LATEST \
+          ./task-tracker-email-sender
+          docker push $TASK_TRACKER_EMAIL_SENDER_IMAGE_SHA
+          docker push $TASK_TRACKER_EMAIL_SENDER_IMAGE_LATEST
+          echo "task_tracker_email_sender_image_sha=$TASK_TRACKER_EMAIL_SENDER_IMAGE_SHA" >> $GITHUB_OUTPUT
+
+      - name: билд и пуш образа task-tracker-frontend
+        id: build-push-task-tracker-frontend
+        env:
+          TASK_TRACKER_FRONTEND_IMAGE_SHA: ${{ vars.DOCKER_USER }}/task-tracker-frontend:sha-${{ github.sha }}
+          TASK_TRACKER_FRONTEND_IMAGE_LATEST: ${{ vars.DOCKER_USER }}/task-tracker-frontend:latest
+        run: |
+          docker build \
+          -t $TASK_TRACKER_FRONTEND_IMAGE_SHA -t $TASK_TRACKER_FRONTEND_IMAGE_LATEST \
+          ./task-tracker-frontend
+          docker push $TASK_TRACKER_FRONTEND_IMAGE_SHA
+          docker push $TASK_TRACKER_FRONTEND_IMAGE_LATEST
+          echo "task_tracker_frontend_image_sha=$TASK_TRACKER_FRONTEND_IMAGE_SHA" >> $GITHUB_OUTPUT
+
+      - name: билд и пуш образа task-tracker-scheduler
+        id: build-push-task-tracker-scheduler
+        env:
+          TASK_TRACKER_SCHEDULER_IMAGE_SHA: ${{ vars.DOCKER_USER }}/task-tracker-scheduler:sha-${{ github.sha }}
+          TASK_TRACKER_SCHEDULER_IMAGE_LATEST: ${{ vars.DOCKER_USER }}/task-tracker-scheduler:latest
+        run: |
+          docker build \
+          -t $TASK_TRACKER_SCHEDULER_IMAGE_SHA -t $TASK_TRACKER_SCHEDULER_IMAGE_LATEST \
+          ./task-tracker-scheduler
+          docker push $TASK_TRACKER_SCHEDULER_IMAGE_SHA
+          docker push $TASK_TRACKER_SCHEDULER_IMAGE_LATEST
+          echo "task_tracker_scheduler_image_sha=$TASK_TRACKER_SCHEDULER_IMAGE_SHA" >> $GITHUB_OUTPUT
+
+      - name: билд и пуш образа task-tracker-summarization-server
+        id: build-push-task-tracker-summarization-server
+        env:
+          TASK_TRACKER_SUMMARIZATION_SERVER_IMAGE_SHA: ${{ vars.DOCKER_USER }}/task-tracker-summarization-server:sha-${{ github.sha }}
+          TASK_TRACKER_SUMMARIZATION_SERVER_IMAGE_LATEST: ${{ vars.DOCKER_USER }}/task-tracker-summarization-server:latest
+        run: |
+          docker build \
+          -t $TASK_TRACKER_SUMMARIZATION_SERVER_IMAGE_SHA -t $TASK_TRACKER_SUMMARIZATION_SERVER_IMAGE_LATEST \
+          ./task-tracker-summarization-server
+          docker push $TASK_TRACKER_SUMMARIZATION_SERVER_IMAGE_SHA
+          docker push $TASK_TRACKER_SUMMARIZATION_SERVER_IMAGE_LATEST
+          echo "task_tracker_summarization_server_image_sha=$TASK_TRACKER_SUMMARIZATION_SERVER_IMAGE_SHA" >> $GITHUB_OUTPUT
 
   deploy:
     needs: build
@@ -44,13 +103,20 @@ jobs:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script_stop: true
           script: |
             cd /home/devops/task-tracker/todolist-monorepo
+            cp .env.preprod .env.preprod.bak
             sed -i "s|TASK_TRACKER_BACKEND_DOCKER_IMAGE=.*|TASK_TRACKER_BACKEND_DOCKER_IMAGE=${{ needs.build.outputs.task_tracker_backend_image_sha }}|" .env.preprod
-            docker compose -f docker-compose.preprod.yaml --env-file .env.preprod up -d --build task-tracker-backend
+            sed -i "s|TASK_TRACKER_EMAIL_SENDER_DOCKER_IMAGE=.*|TASK_TRACKER_EMAIL_SENDER_DOCKER_IMAGE=${{ needs.build.outputs.task_tracker_email_sender_image_sha }}|" .env.preprod
+            sed -i "s|TASK_TRACKER_SCHEDULER_DOCKER_IMAGE=.*|TASK_TRACKER_SCHEDULER_DOCKER_IMAGE=${{ needs.build.outputs.task_tracker_scheduler_image_sha }}|" .env.preprod
+            sed -i "s|TASK_TRACKER_SUMMARIZATION_SERVER_DOCKER_IMAGE=.*|TASK_TRACKER_SUMMARIZATION_SERVER_DOCKER_IMAGE=${{ needs.build.outputs.task_tracker_summarization_server_image_sha }}|" .env.preprod
+            sed -i "s|TASK_TRACKER_FRONTEND_DOCKER_IMAGE=.*|TASK_TRACKER_FRONTEND_DOCKER_IMAGE=${{ needs.build.outputs.task_tracker_frontend_image_sha }}|" .env.preprod
+            docker compose -f docker-compose.preprod.yaml --env-file .env.preprod up -d
+
   notify:
     if: always()
-    needs: [ checks, build, deploy ]
+    needs: [checks, build, deploy]
     uses: ./.github/workflows/notify.yml
     with:
       checks_result: ${{ needs.checks.result }}
