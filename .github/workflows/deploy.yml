@@ -5,45 +5,46 @@ on:
     branches: [main]
 
 jobs:
-#  checks:
-#    uses: ./.github/workflows/pr-check.yml
+  checks:
+    uses: ./.github/workflows/pr-check.yml
 
   build:
     runs-on: ubuntu-latest
-#    needs: checks
+    needs: checks
     steps:
       - uses: actions/checkout@v4
 
       - name: Логин в докерхабе
         run: docker login -u ${{ secrets.DOCKER_USER }} -p ${{ secrets.DOCKER_PASS }}
 
-      - name: билд и пуш образа
+      - name: билд и пуш образа task-tracker-backend
         env:
-          IMAGE_SHA: ${{ secrets.DOCKER_USER }}/task-tracker-backend:sha-${{ github.sha }}
-          IMAGE_LATEST: ${{ secrets.DOCKER_USER }}/task-tracker-backend:latest
+          TASK_TRACKER_BACKEND_DOCKER_IMAGE_SHA: ${{ secrets.DOCKER_USER }}/task-tracker-backend:sha-${{ github.sha }}
+          TASK_TRACKER_BACKEND_DOCKER_IMAGE_LATEST: ${{ secrets.DOCKER_USER }}/task-tracker-backend:latest
         run: |
           docker build \
-          -t $IMAGE_SHA -t $IMAGE_LATEST \
+          -t $TASK_TRACKER_BACKEND_DOCKER_IMAGE_SHA -t $TASK_TRACKER_BACKEND_DOCKER_IMAGE_LATEST \
           ./task-tracker-backend
-          docker push $IMAGE_SHA
-          docker push $IMAGE_LATEST
+          docker push $TASK_TRACKER_BACKEND_DOCKER_IMAGE_SHA
+          docker push $TASK_TRACKER_BACKEND_DOCKER_IMAGE_LATEST
+          echo "task_tracker_backend_image_sha=$TASK_TRACKER_BACKEND_DOCKER_IMAGE_SHA" >> $GITHUB_OUTPUT
 
 
-#  deploy:
-#    needs: checks
-#    runs-on: ubuntu-latest
-#
-#    steps:
-#      - name: Deploy via SSH
-#        uses: appleboy/ssh-action@v1.0.3
-#        with:
-#          host: ${{ secrets.SSH_HOST }}
-#          username: ${{ secrets.SSH_USER }}
-#          key: ${{ secrets.SSH_PRIVATE_KEY }}
-#          script: |
-#            cd /home/devops/task-tracker/todolist-monorepo
-#            git pull origin main
-#            docker compose -f docker-compose.preprod.yaml --env-file .env.preprod up -d --build task-tracker-frontend
-#  notify:
-#    needs: [ checks, deploy ]
-#    uses: ./.github/workflows/notify.yml
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            cd /home/devops/task-tracker/todolist-monorepo
+            sed -i "s|TASK_TRACKER_BACKEND_DOCKER_IMAGE=.*|TASK_TRACKER_BACKEND_DOCKER_IMAGE=${{ needs.build.outputs.task_tracker_backend_image_sha }}|" .env.preprod
+            docker compose -f docker-compose.preprod.yaml --env-file .env.preprod up -d --build task-tracker-backend
+  notify:
+    needs: [ checks, deploy ]
+    uses: ./.github/workflows/notify.yml
