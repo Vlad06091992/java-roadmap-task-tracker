@@ -49,6 +49,11 @@ jobs:
             sed -i "s|TASK_TRACKER_BACKEND_DOCKER_IMAGE=.*|TASK_TRACKER_BACKEND_DOCKER_IMAGE=${{ needs.build.outputs.task_tracker_backend_image_sha }}|" .env.preprod
             docker compose -f docker-compose.preprod.yaml --env-file .env.preprod up -d --build task-tracker-backend
   notify:
-    if: always()   # ← запускается всегда, даже если checks или deploy упали
-    needs: [ checks, deploy, build ]
+    if: always()
+    needs: [ checks, build, deploy ]
     uses: ./.github/workflows/notify.yml
+    with:
+      checks_result: ${{ needs.checks.result }}
+      build_result: ${{ needs.build.result }}
+      deploy_result: ${{ needs.deploy.result }}
+    secrets: inherit
