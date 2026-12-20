@@ -14,7 +14,7 @@ import {
 } from 'kafkajs';
 import { SummarizationService } from './summarization.service';
 import { ConfigService } from '@nestjs/config';
-import { KAFKA_CLIENT } from './kafka.token';
+import { KAFKA_CLIENT } from './kafka/kafka.token';
 
 @Injectable()
 export class AppService implements OnModuleInit, OnApplicationShutdown {

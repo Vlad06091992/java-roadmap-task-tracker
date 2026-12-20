@@ -13,7 +13,7 @@ import {
   Producer,
   ProducerRecord,
 } from 'kafkajs';
-import { KAFKA_CLIENT } from './kafka.token';
+import { KAFKA_CLIENT } from './kafka/kafka.token';
 import { SummarizationService } from './summarization.service';
 import { ConfigService } from '@nestjs/config';
 

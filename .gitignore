@@ -56,6 +56,7 @@ out/
 task-tracker-summarization-server/dist
 task-tracker-summarization-server/node_modules
 task-tracker-summarization-server/build
+task-tracker-summarization-server/tsconfig.build.tsbuildinfo
 
 # Logs
 task-tracker-summarization-server/logs

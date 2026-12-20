@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { ConsumerRunConfig, EachMessagePayload, ProducerRecord } from 'kafkajs';
 import { PromptUser, ReportDTO, UserSummary } from './contracts';
 import { SummarizationConsumerService } from './summarization.consumer';
-import { KAFKA_CLIENT } from './kafka.token';
+import { KAFKA_CLIENT } from './kafka/kafka.token';
 import { SummarizationService } from './summarization.service';
 
 const TOPICS = {

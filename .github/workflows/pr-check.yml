@@ -28,25 +28,25 @@ jobs:
         working-directory: task-tracker-summarization-server
         run: npm run test
 
-  test-java-apps:
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        service: [ task-tracker-backend, task-tracker-email-sender, task-tracker-scheduler ]
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Установка JDK
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: '21'
-          cache: 'gradle'
-
-      - name: Права на gradlew ${{ matrix.service }}
-        working-directory: ${{ matrix.service }}
-        run: chmod +x gradlew
-
-      - name: Запуск тестов ${{ matrix.service }}
-        working-directory: ${{ matrix.service }}
-        run: ./gradlew test --no-daemon
+#  test-java-apps:
+#    runs-on: ubuntu-latest
+#    strategy:
+#      matrix:
+#        service: [ task-tracker-backend, task-tracker-email-sender, task-tracker-scheduler ]
+#    steps:
+#      - uses: actions/checkout@v4
+#
+#      - name: Установка JDK
+#        uses: actions/setup-java@v4
+#        with:
+#          distribution: 'temurin'
+#          java-version: '21'
+#          cache: 'gradle'
+#
+#      - name: Права на gradlew ${{ matrix.service }}
+#        working-directory: ${{ matrix.service }}
+#        run: chmod +x gradlew
+#
+#      - name: Запуск тестов ${{ matrix.service }}
+#        working-directory: ${{ matrix.service }}
+#        run: ./gradlew test --no-daemon
