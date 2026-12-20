@@ -7,6 +7,8 @@ services:
      - "host.docker.internal:host-gateway"   # ← добавьте эту строку
  task-tracker-summarization-server:
     image: ${TASK_TRACKER_SUMMARIZATION_SERVER_DOCKER_IMAGE}
+    ports:
+      - "3112:3000"
     env_file:
       - .env.preprod
     depends_on:
