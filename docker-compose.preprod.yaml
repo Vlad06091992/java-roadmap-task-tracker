@@ -15,7 +15,7 @@ services:
       kafka:
         condition: service_healthy
     networks:
-      - kafka-network
+      - task-tracker-network
  task-tracker-email-sender:
     image: ${TASK_TRACKER_EMAIL_SENDER_DOCKER_IMAGE}
     env_file:
@@ -28,7 +28,7 @@ services:
       kafka:
         condition: service_healthy
     networks:
-      - kafka-network
+      - task-tracker-network
  task-tracker-scheduler:
     image: ${TASK_TRACKER_SCHEDULER_DOCKER_IMAGE}
     env_file:
@@ -41,7 +41,7 @@ services:
       kafka:
         condition: service_healthy
     networks:
-        - kafka-network
+        - task-tracker-network
  task-tracker-backend:
    image: ${TASK_TRACKER_BACKEND_DOCKER_IMAGE}
    ports:
@@ -54,7 +54,7 @@ services:
       kafka:
         condition: service_healthy
    networks:
-     - kafka-network
+     - task-tracker-network
  kafka:
   image: apache/kafka:4.0.0
   container_name: kafka
@@ -86,7 +86,7 @@ services:
   volumes:
     - kafka-data:/var/lib/kafka/data
   networks:
-    - kafka-network
+    - task-tracker-network
   healthcheck:
     test: [ "CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:29092 || exit 1" ]
     interval: 10s
@@ -103,7 +103,7 @@ services:
       KAFKA_CLUSTERS_0_NAME: local
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
     networks:
-      - kafka-network
+      - task-tracker-network
  postgres:
     image: postgres:16-alpine
     restart: unless-stopped
@@ -123,7 +123,7 @@ services:
       - postgres_data:/var/lib/postgresql/data
       - ./init-db:/docker-entrypoint-initdb.d
     networks:
-          - kafka-network
+          - task-tracker-network
 
  pgadmin:
     image: dpage/pgadmin4
@@ -133,11 +133,11 @@ services:
     ports:
       - "5051:80"
     networks:
-      - kafka-network
+      - task-tracker-network
 
 volumes:
   postgres_data:
   kafka-data:
 
 networks:
-  kafka-network:
+  task-tracker-network:

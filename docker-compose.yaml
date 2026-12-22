@@ -27,7 +27,7 @@ services:
     volumes:
       - kafka-data:/var/lib/kafka/data
     networks:
-      - kafka-network
+      - task-tracker-network
 
   kafka-ui:
     image: provectuslabs/kafka-ui:latest
@@ -38,10 +38,10 @@ services:
       KAFKA_CLUSTERS_0_NAME: local
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
     networks:
-      - kafka-network
+      - task-tracker-network
 
 volumes:
   kafka-data:
 
 networks:
-  kafka-network:
+  task-tracker-network:
