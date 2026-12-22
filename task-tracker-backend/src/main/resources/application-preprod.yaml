@@ -59,3 +59,19 @@ app:
   kafka:
     topic:
       notifications-email-requested: ${NOTIFICATIONS_EMAIL_REQUESTED_TOPIC}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    prometheus:
+      enabled: true
+  metrics:
+    tags:
+      application: task-tracker-backend
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+      slo:
+        http.server.requests: 50ms,100ms,300ms,500ms,1s,2s

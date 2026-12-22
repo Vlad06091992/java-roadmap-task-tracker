@@ -10,6 +10,7 @@ logging:
     com.zaxxer.hikari: DEBUG
     org.springframework.orm.jpa.JpaTransactionManager: DEBUG
     org.springframework.transaction.interceptor: TRACE
+    org.springframework.security: TRACE
 spring:
   webflux:
     base-path: /api
@@ -57,3 +58,19 @@ app:
   kafka:
     topic:
       notifications-email-requested: "notifications.email.requested"
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    prometheus:
+      enabled: true
+  metrics:
+    tags:
+      application: task-tracker-backend
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+      slo:
+        http.server.requests: 50ms,100ms,300ms,500ms,1s,2s

@@ -38,11 +38,11 @@ public class SecurityConfig {
                 )
                 .httpBasic(ServerHttpSecurity.HttpBasicSpec::disable)
                 .formLogin(ServerHttpSecurity.FormLoginSpec::disable)
-                .authenticationManager(authenticationManager)
+//                .authenticationManager(authenticationManager)
                 .addFilterAt(jwtFilter, org.springframework.security.config.web.server.SecurityWebFiltersOrder.AUTHENTICATION)
                 .authorizeExchange((exchanges) ->
                         exchanges
-                                .pathMatchers("/auth/sign-in", "/auth/sign-up", "/tasks/reports/users-with-finished-tasks", "/tasks/reports/users-with-finished-tasks/count")
+                                .pathMatchers("/auth/sign-in", "/auth/sign-up", "/tasks/reports/users-with-finished-tasks", "/tasks/reports/users-with-finished-tasks/count","/actuator", "/actuator/**")
                                 .permitAll()
                                 .anyExchange()
                                 .authenticated()
