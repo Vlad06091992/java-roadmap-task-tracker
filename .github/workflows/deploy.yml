@@ -106,6 +106,7 @@ jobs:
           script_stop: true
           script: |
            cd /home/devops/task-tracker/todolist-monorepo
+           git fetch && git pull
            cp .env.preprod .env.preprod.bak
            sed -i "s|TASK_TRACKER_BACKEND_DOCKER_IMAGE=.*|TASK_TRACKER_BACKEND_DOCKER_IMAGE=${{ needs.build.outputs.task_tracker_backend_image_sha }}|" .env.preprod
            sed -i "s|TASK_TRACKER_EMAIL_SENDER_DOCKER_IMAGE=.*|TASK_TRACKER_EMAIL_SENDER_DOCKER_IMAGE=${{ needs.build.outputs.task_tracker_email_sender_image_sha }}|" .env.preprod
